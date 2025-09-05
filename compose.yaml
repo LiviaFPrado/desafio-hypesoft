@@ -1,0 +1,44 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: src/Hypesoft.API/Dockerfile
+    working_dir: /app
+    command: ["dotnet", "/app/Hypesoft.API.dll", "--urls", "http://0.0.0.0:5000"]
+    container_name: hypesoft-api
+    depends_on:
+      - mongo
+      - keycloak
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Development"
+      ASPNETCORE_URLS: "http://0.0.0.0:5000"
+      Mongo__ConnectionString: "mongodb://mongo:27017"
+      Mongo__Database: "hypesoftdb"
+      Auth__Authority: "http://keycloak:8080/realms/hypesoft"
+      Auth__Audience: "hypesoft-api"
+    ports:
+      - "5000:5000"
+
+  mongo:
+    image: mongo:7
+    container_name: mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodata:/data/db
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0
+    container_name: keycloak
+    command: ["start-dev"]
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    ports:
+      - "8080:8080"
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+
+volumes:
+  mongodata:
+  keycloak_data:
